@@ -14,13 +14,19 @@
 # limitations under the License.
 #===============================================================================
 
-schedules:
-- cron: '0 6 * * *'
-  displayName: Nightly
-  branches:
-    include:
-    - main
-  always: true
+# schedules:
+# - cron: '0 6 * * *'
+#   displayName: Nightly
+#   branches:
+#     include:
+#     - main
+#   always: true
+
+on:
+  push:
+    branches: [dev/vyevtyus/fix_coverity]
+  workflow_call:
+  workflow_dispatch:
 
 variables:
   COVERITY_TOOL_HOME: $(Agent.BuildDirectory)/cov-analysis
@@ -53,8 +59,9 @@ jobs:
       conda activate CB
       pip install -r dependencies-dev
       export DALROOT=$CONDA_PREFIX
-      $(COVERITY_TOOL_HOME)/bin/cov-build --dir cov-int --no-command --fs-capture-search .
-      $(COVERITY_TOOL_HOME)/bin/cov-build --dir cov-int -- python setup.py build_ext --inplace
+      # $(COVERITY_TOOL_HOME)/bin/cov-build --dir cov-int --no-command --fs-capture-search .
+      # $(COVERITY_TOOL_HOME)/bin/cov-build --dir cov-int -- python setup.py build_ext --inplace
+      $(COVERITY_TOOL_HOME)/bin/coverity capture --project-dir . --dir cov-int --language python
       zip -r daal4py.zip cov-int
     displayName: 'Perform Coverity scan'
   - script: |
